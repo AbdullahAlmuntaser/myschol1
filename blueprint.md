@@ -1,141 +1,62 @@
-# مخطط تطبيق نظام إدارة المدرسة (School Management System Blueprint)
+# blueprint.md
 
-## نظرة عامة على المشروع
+## Overview
+This document outlines the project's purpose and a detailed history of all features, styles, and designs implemented in this comprehensive School Management mobile application.
 
-يهدف هذا التطبيق إلى توفير نظام شامل لإدارة المهام الأساسية للمدرسة، بما في ذلك إدارة الطلاب، المعلمين، المواد الدراسية، الفصول الدراسية، الجداول الزمنية، والحضور.
+## Project Outline
 
-## الميزات الحالية
+This is a complete school management system built using Flutter. The application is designed with a clean, modern, and user-friendly interface that is fully localized in Arabic.
 
-1.  **إدارة السنوات الدراسية (Academic Years Management):**
-    *   إضافة، تعديل، حذف، وتفعيل السنوات الدراسية.
-2.  **إدارة الطلاب (Student Management):**
-    *   إضافة، تعديل، حذف، وعرض تفاصيل الطلاب.
-    *   تسجيل الطلاب في فصول دراسية.
-3.  **إدارة المعلمين (Teacher Management):**
-    *   إضافة، تعديل، حذف، وعرض تفاصيل المعلمين.
-    *   تعيين المعلمين للمواد والفصول.
-4.  **إدارة الفصول الدراسية (Class Management):**
-    *   إضافة، تعديل، حذف، وعرض الفصول الدراسية.
-    *   إسناد الطلاب والمعلمين إلى الفصول.
-5.  **إدارة المواد الدراسية (Subject Management):**
-    *   إضافة، تعديل، حذف، وعرض المواد الدراسية.
-6.  **إدارة الجداول الزمنية (Timetable Management):**
-    *   إنشاء وتعديل وحذف إدخالات الجدول الزمني للحصص الدراسية.
-7.  **إدارة الحضور (Attendance Management):**
-    *   تسجيل حضور وغياب الطلاب.
-8.  **إدارة الدرجات (Grade Management):**
-    *   إدخال وعرض درجات الطلاب.
-9.  **نظام المصادقة (Authentication System):**
-    *   تسجيل الدخول والتسجيل للمستخدمين (المدير، المعلم، ولي الأمر، الطالب).
-10. **بوابة ولي الأمر (Parent Portal):**
-    *   عرض تفاصيل الطلاب التابعين لولي الأمر، بما في ذلك الدرجات والحضور.
-11. **خدمات إضافية:**
-    *   خدمة المصادقة المحلية (Local Auth Service).
-    *   خدمة الإشعارات (Notification Service).
-    *   خدمة إنشاء التقارير (Report Generator Service).
-12. **التصميم العام:**
-    *   تطبيق Material Design 3 مع دعم الثيمات الفاتحة والداكنة.
-    *   استخدام `provider` لإدارة الحالة.
-    *   استخدام `google_fonts` للخطوط.
+### Core Features:
+- **User Authentication:** Secure login and registration for different user roles (Admin, Teacher, Student, Parent).
+- **Dashboard:** A central hub displaying key information and navigation to different modules.
+- **Student Affairs:** Comprehensive management of student data, including adding, editing, and viewing student profiles.
+- **Academic Year Management:** Ability to define and manage academic years.
+- **Class & Subject Management:** Tools to create and organize classes and subjects.
+- **Teacher Management:** A module for managing teacher profiles and assignments.
+- **Timetable:** A visual schedule for classes, with support for adding and editing sessions.
+- **Library Management:** A system to track books and borrowing records.
+- **Events Calendar:** An interactive calendar to manage and display school events.
+- **Leave Management:** A workflow for staff and students to request and manage leave.
+- **Staff Management:** Module for handling non-teaching staff information.
+- **Parent & Student Portals:** Dedicated interfaces for parents and students to view relevant information like grades and attendance.
+- **Local Database:** Utilizes SQLite for persistent on-device storage.
+- **Notifications:** Integrated local notifications for reminders and alerts.
+- **Biometric Authentication:** Secure access using local device authentication.
+- **AI Chat:** An integrated chat screen powered by generative AI.
+- **Reporting:** Generation of various reports (e.g., student results).
 
-## خطة العمل الحالية: تنفيذ الوظائف الناقصة بالترتيب
+### Design & Style:
+- **Theme:** A custom, modern theme with both Light and Dark modes.
+- **Typography:** Uses the `google_fonts` package for clean and readable Arabic text.
+- **Localization:** Full Right-to-Left (RTL) support and Arabic language strings throughout the app.
+- **UI Components:** Consistent use of Material Design components, styled for a cohesive look and feel. Dialogs, buttons, and input fields are all designed to be intuitive.
 
-سنقوم بتنفيذ الوظائف التالية بالترتيب المحدد:
+## Current Task
 
-### **1. إدارة المناهج الدراسية (Curriculum Management)**
-*   **الوصف:** توسيع إدارة المواد الدراسية لتشمل تفاصيل المناهج الكاملة لكل مادة، الوحدات الدراسية، الأهداف التعليمية، والموارد المرتبطة بها.
-*   **الخطوات:**
-    *   [x] تعديل نموذج `SubjectModel` لإضافة حقول ذات صلة بالمناهج، أو إنشاء نموذج `CurriculumModel` جديد.
-    *   [x] تعديل شاشات إضافة/تعديل المواد الدراسية (`add_edit_subject_screen.dart`) للسماح بإدخال بيانات المنهج.
-    *   [x] تعديل شاشات عرض تفاصيل المواد لعرض معلومات المنهج.
-    *   [x] تعديل `SubjectProvider` و `DatabaseHelper` لدعم حفظ واسترجاع بيانات المنهج.
+### Goal
+Implement a semester-based grading system to replace the current single-grade system.
 
-### **2. إدارة الفعاليات والأنشطة (Events & Activities Management)**
-*   **الوصف:** إضافة نظام لإدارة فعاليات المدرسة مثل الاجتماعات، الرحلات، الأيام الرياضية، والأنشطة اللاصفية، مع جدول زمني وإشعارات.
-*   **الخطوات:**
-    *   [x] إنشاء `EventModel` لتخزين تفاصيل الفعاليات.
-    *   [x] إنشاء شاشة `EventsScreen` لعرض وإدارة الفعاليات.
-    *   [x] إنشاء شاشة `AddEditEventScreen` لإضافة وتعديل الفعاليات.
-    *   [x] تعديل `DatabaseHelper` لإدارة بيانات الفعاليات.
-    *   [x] دمج الفعاليات في لوحة التحكم (Dashboard) أو شاشة مخصصة.
-    *   [x] تعديل `NotificationService` لإرسال إشعارات حول الفعاليات.
+### Plan
+1.  **Update Database (`database_helper.dart`):**
+    *   Modify the `grades` table schema.
+    *   Replace the single `grade` column with `semester1Grade` (REAL) and `semester2Grade` (REAL) to store grades for each semester separately.
+2.  **Update Data Model (`grade_model.dart`):**
+    *   Adapt the `Grade` model to include `semester1Grade` and `semester2Grade` fields.
+    *   Introduce a calculated getter `finalGrade` that computes the average of the two semesters.
+    *   Update the `fromMap` and `toMap` methods to reflect the new structure.
+3.  **Update UI - Bulk Entry (`grades_bulk_entry_tab.dart`):**
+    *   In the `_buildGradeRow` widget, replace the single `TextFormField` with two separate `TextFormField`s for "الفصل الأول" and "الفصل الثاني".
+    *   Display the calculated `finalGrade` in a non-editable `Text` widget.
+    *   Update the `onSaved` callbacks to save the grades to the correct semester fields in the `Grade` object.
+4.  **Update UI - Student Results (`student_results_tab.dart`):**
+    *   Modify the `DataTable` to include columns for "درجة الفصل الأول", "درجة الفصل الثاني", and "النتيجة النهائية".
+    *   Display the respective values from the `Grade` object in these columns.
+5.  **Update UI - Edit Dialog (`add_edit_grade_dialog.dart`):**
+    *   Update the dialog to show two input fields for semester 1 and semester 2 grades.
+    *   Modify the logic to save the updated grades correctly.
+6.  **Update Provider (`grade_provider.dart`):**
+    *   Adjust the `addOrUpdateGrade` and `getGradesForStudent` methods to work with the new two-semester grade structure.
 
-### **3. إدارة الموارد البشرية (Human Resources - HR) - للموظفين غير المعلمين**
-*   **الوصف:** توسيع إدارة الموظفين لتشمل جميع موظفي المدرسة (الإداريين، عمال الصيانة، إلخ) وميزات HR أوسع (سجلات التوظيف، الأجازات، تقييم الأداء).
-*   **الخطوات:**
-    *   [x] إنشاء `StaffModel` (أو تعديل `TeacherModel` ليصبح `EmployeeModel` أكثر شمولاً) ليشمل أنواع الموظفين المختلفة.
-    *   [x] إنشاء شاشة `StaffManagementScreen` لإدارة الموظفين غير المعلمين.
-    *   [x] إنشاء شاشة `AddEditStaffScreen` لإضافة وتعديل الموظفين.
-    *   [x] تعديل `DatabaseHelper` لدعم إدارة الموظفين.
-    *   [x] إضافة ميزات الأجازات وتقييم الأداء تدريجياً.
-        *   [x] إنشاء `LeaveModel` لتخزين تفاصيل طلبات الإجازة.
-        *   [x] إنشاء `PerformanceEvaluationModel` لتخزين تفاصيل تقييمات الأداء.
-        *   [x] إنشاء شاشة `LeaveManagementScreen` لإدارة طلبات الإجازة.
-        *   [x] إنشاء شاشة `AddEditLeaveScreen` لإضافة وتعديل طلبات الإجازة.
-        *   [x] تعديل `DatabaseHelper` لدعم إدارة الإجازات وتقييمات الأداء.
-        *   [x] إنشاء شاشة `PerformanceEvaluationScreen` لعرض وإدارة تقييمات الأداء.
-        *   [x] إنشاء شاشة `AddEditPerformanceEvaluationScreen` لإضافة وتعديل تقييمات الأداء.
-    *   [x] إنشاء `LeaveProvider` لإدارة حالة الإجازات.
-    *   [x] إنشاء `PerformanceEvaluationProvider` لإدارة حالة تقييمات الأداء.
-    *   [x] دمج `StaffManagementScreen`، `LeaveManagementScreen` و `PerformanceEvaluationScreen` في لوحة التحكم (Dashboard).
-    *   [x] دمج `LeaveProvider` و `PerformanceEvaluationProvider` في `main.dart`.
-
-### **4. إدارة المكتبة (Library Management)**
-*   **الوصف:** ميزات لإدارة الكتب، الإعارة، الإرجاع، وتتبع مقتنيات المكتبة.
-*   **الخطوات:**
-    *   [x] إنشاء `BookModel`.
-    *   [x] إنشاء `LibraryScreen` لإدارة الكتب (إضافة، تعديل، حذف، بحث).
-    *   [x] إنشاء `AddEditBookScreen` لإضافة وتعديل الكتب.
-    *   [x] إنشاء `BorrowRecordModel` لتتبع الإعارة والإرجاع.
-    *   تعديل `DatabaseHelper` لدعم المكتبة.
-
-### **6. تحسينات لوحة تحكم شاملة (Comprehensive Dashboard for Admin/Teachers)**
-*   **الوصف:** تعزيز لوحة التحكم لتوفير نظرة عامة أكثر تفصيلاً وسرعة الوصول إلى المعلومات الهامة والمقاييس الرئيسية.
-*   **الخطوات:**
-    *   إضافة بطاقات معلومات (Info Cards) تعرض إحصائيات سريعة (عدد الطلاب، المعلمين، الفصول، الفعاليات القادمة).
-    *   إضافة رسوم بيانية بسيطة للحضور أو الأداء العام.
-    *   تخصيص لوحة التحكم بناءً على دور المستخدم (المدير/المعلم).
-
-### **7. تخصيص الأدوار والصلاحيات (Role-Based Access Control - RBAC)**
-*   **الوصف:** دعم أدوار مختلفة (مدير، معلم، طالب، ولي أمر) مع صلاحيات محددة.
-*   **الخطوات:**
-    *   تعديل `UserModel` ليشمل حقل `role`.
-    *   تنفيذ منطق في واجهات المستخدم والخدمات للتحقق من الصلاحيات قبل السماح بالإجراءات.
-
-### **8. نظام إشعارات متقدم (Advanced Notification System)**
-*   **الوصف:** توسيع `NotificationService` ليشمل إشعارات قابلة للتخصيص بشكل أكبر.
-*   **الخطوات:**
-    *   تعديل `NotificationService` لقبول أنواع مختلفة من الإشعارات ومعلمات إضافية.
-    *   إضافة شاشة داخل التطبيق لعرض الإشعارات الواردة.
-
-### **9. تقرير الحضور/الغياب التفصيلي (Detailed Attendance Reporting)**
-*   **الوصف:** إضافة تقارير حضور/غياب تفصيلية للطلاب والمعلمين.
-*   **الخطوات:**
-    *   تعديل `AttendanceScreen` لعرض خيارات تصفية وتصدير للتقارير.
-    *   تحسين `ReportGeneratorService` لإنشاء تقارير حضور مفصلة.
-
-### **10. بوابة الواجبات المنزلية والمهام (Homework & Assignment Portal)**
-*   **الوصف:** نظام للمعلمين لنشر الواجبات، وتحديد المواعيد النهائية، وتسليم الطلاب لواجباتهم إلكترونيًا.
-*   **الخطوات:**
-    *   إنشاء `AssignmentModel`.
-    *   إنشاء شاشات `AssignmentsScreen` (للمعلمين والطلاب) و `AddEditAssignmentScreen` .
-    *   تعديل `DatabaseHelper` لدعم إدارة الواجبات.
-
-### **11. نظام الشكاوى والاقتراحات (Complaints & Suggestions System)**
-*   **الوصف:** قناة منظمة للطلاب وأولياء الأمور والموظفين لتقديم الشكاوى أو الاقتراحات.
-*   **الخطوات:**
-    *   إنشاء `FeedbackModel`.
-    *   إنشاء شاشة `FeedbackScreen` لتقديم وتتبع الملاحظات.
-    *   تعديل `DatabaseHelper` لدعم إدارة الملاحظات.
-
-### **12. ادارة الموارد المدرسية (School Resources Management)**
-*   **الوصف:** إدارة موارد المدرسة مثل الغرف الصفية والمختبرات والمعدات الرياضية.
-*   **الخطوات:**
-    *   إنشاء `ResourceModel` (مثل الغرف، المعدات).
-    *   إنشاء `ResourceManagementScreen` لإدارة الموارد.
-    *   إضافة ميزة جدولة وحجز الموارد.
-    *   تعديل `DatabaseHelper` لدعم إدارة الموارد.
-
----
-**الحالة الحالية:** تم إنشاء `blueprint.md` بنجاح.
-**الخطوة التالية:** البدء في تنفيذ "إدارة المناهج الدراسية".
+### Status
+Plan has been defined. Starting implementation.
