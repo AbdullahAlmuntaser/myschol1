@@ -413,6 +413,29 @@ class MockDatabaseHelper extends _i1.Mock implements _i3.DatabaseHelper {
           as _i4.Future<List<_i10.Grade>>);
 
   @override
+  _i4.Future<List<_i10.Grade>> getGradesByClassAndSubject(
+    int? classId,
+    int? subjectId,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#getGradesByClassAndSubject, [
+              classId,
+              subjectId,
+            ]),
+            returnValue: _i4.Future<List<_i10.Grade>>.value(<_i10.Grade>[]),
+          )
+          as _i4.Future<List<_i10.Grade>>);
+
+  @override
+  _i4.Future<void> upsertGrades(List<_i10.Grade>? grades) =>
+      (super.noSuchMethod(
+            Invocation.method(#upsertGrades, [grades]),
+            returnValue: _i4.Future<void>.value(),
+            returnValueForMissingStub: _i4.Future<void>.value(),
+          )
+          as _i4.Future<void>);
+
+  @override
   _i4.Future<List<Map<String, dynamic>>> getAverageGradesBySubject() =>
       (super.noSuchMethod(
             Invocation.method(#getAverageGradesBySubject, []),

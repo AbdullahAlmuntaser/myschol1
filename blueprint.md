@@ -32,31 +32,51 @@ This is a complete school management system built using Flutter. The application
 - **Localization:** Full Right-to-Left (RTL) support and Arabic language strings throughout the app.
 - **UI Components:** Consistent use of Material Design components, styled for a cohesive look and feel. Dialogs, buttons, and input fields are all designed to be intuitive.
 
-## Current Task
+## Recent Changes
 
-### Goal
-Implement a semester-based grading system to replace the current single-grade system.
+### Grades Interface UX Improvement
+- **Files:** 
+  - `lib/screens/tabs/student_results_tab.dart`
+  - `lib/screens/tabs/grades_bulk_entry_tab.dart`
+- **Changes:**
+  - **Student Results Tab:**
+    - Removed the redundant "Update Academic Status" button.
+    - Implemented automatic calculation of results with debouncing when filters (Academic Year, Semester, Class) are changed.
+    - Removed the manual "Calculate Results" button as it is now automated.
+  - **Grades Bulk Entry Tab:**
+    - Added a visual indicator (a save icon) next to each student's row to show that a grade has been changed but not yet saved. This provides immediate feedback to the user.
+- **Reason:** To improve the user experience of the grades module by making it more automated, intuitive, and visually informative.
+- **Status:** Completed
 
-### Plan
-1.  **Update Database (`database_helper.dart`):**
-    *   Modify the `grades` table schema.
-    *   Replace the single `grade` column with `semester1Grade` (REAL) and `semester2Grade` (REAL) to store grades for each semester separately.
-2.  **Update Data Model (`grade_model.dart`):**
-    *   Adapt the `Grade` model to include `semester1Grade` and `semester2Grade` fields.
-    *   Introduce a calculated getter `finalGrade` that computes the average of the two semesters.
-    *   Update the `fromMap` and `toMap` methods to reflect the new structure.
-3.  **Update UI - Bulk Entry (`grades_bulk_entry_tab.dart`):**
-    *   In the `_buildGradeRow` widget, replace the single `TextFormField` with two separate `TextFormField`s for "الفصل الأول" and "الفصل الثاني".
-    *   Display the calculated `finalGrade` in a non-editable `Text` widget.
-    *   Update the `onSaved` callbacks to save the grades to the correct semester fields in the `Grade` object.
-4.  **Update UI - Student Results (`student_results_tab.dart`):**
-    *   Modify the `DataTable` to include columns for "درجة الفصل الأول", "درجة الفصل الثاني", and "النتيجة النهائية".
-    *   Display the respective values from the `Grade` object in these columns.
-5.  **Update UI - Edit Dialog (`add_edit_grade_dialog.dart`):**
-    *   Update the dialog to show two input fields for semester 1 and semester 2 grades.
-    *   Modify the logic to save the updated grades correctly.
-6.  **Update Provider (`grade_provider.dart`):**
-    *   Adjust the `addOrUpdateGrade` and `getGradesForStudent` methods to work with the new two-semester grade structure.
+### Linter Fix (use_build_context_synchronously)
+- **File:** `lib/screens/tabs/student_results_tab.dart`
+- **Change:** Added `if (!mounted) return;` checks before calls to `ScaffoldMessenger.of(context)` and `showDialog` in `async` methods (`_calculateResults` and `_viewGradeDetails`).
+- **Reason:** To resolve the `use_build_context_synchronously` lint warning, ensuring that the `BuildContext` is not used across asynchronous gaps.
+- **Status:** Completed
 
-### Status
-Plan has been defined. Starting implementation.
+## Current Development Plan
+
+### Feature: School Announcements & Notifications Board
+
+This feature will allow administrators and teachers to publish announcements that can be viewed by students and parents, with real-time notifications.
+
+- **Purpose:** Enhance communication within the school ecosystem, ensuring timely dissemination of important information.
+
+- **Files to be created/modified:**
+  - `lib/announcement_model.dart`: To define the data structure for announcements.
+  - `lib/providers/announcement_provider.dart`: To manage the state and database interactions for announcements.
+  - `lib/screens/announcements_screen.dart`: A dedicated screen for viewing and managing announcements.
+  - `lib/screens/dashboard_screen.dart`: To display recent announcements on the dashboard.
+  - `pubspec.yaml`: To add necessary packages for notifications (e.g., `flutter_local_notifications`).
+  - `lib/main.dart`: To initialize notification services.
+
+- **Steps:**
+  1.  Define the `Announcement` model.
+  2.  Create the `AnnouncementProvider` for state management and database operations.
+  3.  Implement a dedicated `AnnouncementsScreen` for creating, viewing, and editing announcements.
+  4.  Integrate a section on the `DashboardScreen` to show a summary of recent announcements.
+  5.  Add `flutter_local_notifications` to `pubspec.yaml` and run `flutter pub get`.
+  6.  Initialize `flutter_local_notifications` in `main.dart`.
+  7.  Implement logic in `AnnouncementProvider` to trigger local notifications for new announcements.
+
+- **Status:** In Progress

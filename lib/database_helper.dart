@@ -55,7 +55,7 @@ class DatabaseHelper {
       );
       return await openDatabase(
         path,
-        version: 21,
+        version: 22,
         onCreate: _onCreate,
         onUpgrade: _onUpgrade,
       );
@@ -150,7 +150,8 @@ class DatabaseHelper {
         subjectId INTEGER NOT NULL,
         classId INTEGER NOT NULL,
         assessmentType TEXT NOT NULL,
-        gradeValue REAL NOT NULL,
+        semester1Grade REAL,
+        semester2Grade REAL,
         weight REAL NOT NULL,
         FOREIGN KEY (studentId) REFERENCES students (id) ON DELETE CASCADE,
         FOREIGN KEY (subjectId) REFERENCES subjects (id) ON DELETE CASCADE,
@@ -393,6 +394,37 @@ class DatabaseHelper {
             FOREIGN KEY (studentId) REFERENCES students (id) ON DELETE CASCADE
           )
         ''');
+      }
+      if (oldVersion < 22) {
+        // Rename old grades table
+        await db.execute('ALTER TABLE grades RENAME TO grades_old');
+
+        // Create new grades table with semester1Grade and semester2Grade
+        await db.execute('''
+          CREATE TABLE grades(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            studentId INTEGER NOT NULL,
+            subjectId INTEGER NOT NULL,
+            classId INTEGER NOT NULL,
+            assessmentType TEXT NOT NULL,
+            semester1Grade REAL,
+            semester2Grade REAL,
+            weight REAL NOT NULL,
+            FOREIGN KEY (studentId) REFERENCES students (id) ON DELETE CASCADE,
+            FOREIGN KEY (subjectId) REFERENCES subjects (id) ON DELETE CASCADE,
+            FOREIGN KEY (classId) REFERENCES classes (id) ON DELETE CASCADE
+          )
+        ''');
+
+        // Copy data from old table to new table
+        // For existing records, set semester1Grade to old gradeValue and semester2Grade to NULL
+        await db.execute('''
+          INSERT INTO grades (id, studentId, subjectId, classId, assessmentType, semester1Grade, semester2Grade, weight)
+          SELECT id, studentId, subjectId, classId, assessmentType, gradeValue, NULL, weight FROM grades_old
+        ''');
+
+        // Drop the old table
+        await db.execute('DROP TABLE grades_old');
       }
     } catch (e, s) {
       developer.log(
@@ -901,12 +933,53 @@ class DatabaseHelper {
     });
   }
 
+  Future<List<Grade>> getGradesByClassAndSubject(
+      int classId, int subjectId) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'grades',
+      where: 'classId = ? AND subjectId = ?',
+      whereArgs: [classId, subjectId],
+    );
+    return List.generate(maps.length, (i) {
+      return Grade.fromMap(maps[i]);
+    });
+  }
+
+  Future<void> upsertGrades(List<Grade> grades) async {
+    if (grades.isEmpty) return;
+    final db = await database;
+
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (final grade in grades) {
+        if (grade.id != null) {
+          // If grade has an id, it means it's an existing one to be updated.
+          batch.update(
+            'grades',
+            grade.toMap(),
+            where: 'id = ?',
+            whereArgs: [grade.id],
+          );
+        } else {
+          // If grade has no id, it's a new one to be inserted.
+          batch.insert(
+            'grades',
+            grade.toMap(),
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
+        }
+      }
+      await batch.commit(noResult: true);
+    });
+  }
+
   Future<List<Map<String, dynamic>>> getAverageGradesBySubject() async {
     final db = await database;
     final List<Map<String, dynamic>> result = await db.rawQuery('''
       SELECT
         s.name AS subjectName,
-        AVG(g.gradeValue * g.weight) / AVG(g.weight) AS averageGrade
+        AVG((COALESCE(g.semester1Grade, 0) + COALESCE(g.semester2Grade, 0)) / 2 * g.weight) / AVG(g.weight) AS averageGrade
       FROM grades g
       JOIN subjects s ON g.subjectId = s.id
       GROUP BY s.name
@@ -920,7 +993,7 @@ class DatabaseHelper {
     final List<Map<String, dynamic>> result = await db.rawQuery('''
       SELECT 
         s.name AS subjectName,
-        SUM(g.gradeValue * g.weight) / SUM(g.weight) AS averageGrade
+        SUM((COALESCE(g.semester1Grade, 0) + COALESCE(g.semester2Grade, 0)) / 2 * g.weight) / SUM(g.weight) AS averageGrade
       FROM grades g
       JOIN subjects s ON g.subjectId = s.id
       WHERE g.classId = ?

@@ -10,10 +10,15 @@ import '../../../subject_model.dart';
 
 class StudentResult {
   final String studentName;
-  final double averageGrade;
+  final double averageGrade; // Overall average
   final String academicStatus;
   final String studentId;
-  final int? studentDbId; // Add database ID for fetching detailed grades
+  final int? studentDbId;
+
+  // New fields for subject-wise grades
+  final Map<String, double?> subjectSemester1Grades;
+  final Map<String, double?> subjectSemester2Grades;
+  final Map<String, double> subjectFinalGrades; // Calculated final grade for each subject
 
   StudentResult({
     required this.studentName,
@@ -21,6 +26,9 @@ class StudentResult {
     required this.academicStatus,
     required this.studentId,
     this.studentDbId,
+    this.subjectSemester1Grades = const {},
+    this.subjectSemester2Grades = const {},
+    this.subjectFinalGrades = const {},
   });
 }
 
@@ -46,6 +54,7 @@ class StudentResultsTabState extends State<StudentResultsTab> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       Provider.of<ClassProvider>(context, listen: false).fetchClasses();
       Provider.of<SubjectProvider>(
         context,
@@ -55,13 +64,13 @@ class StudentResultsTabState extends State<StudentResultsTab> {
   }
 
   Future<void> _calculateResults() async {
+    final messenger = ScaffoldMessenger.of(context);
     if (_selectedClassId == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('يرجى اختيار فصل أولاً.')));
+      messenger.showSnackBar(const SnackBar(content: Text('يرجى اختيار فصل أولاً.')));
       return;
     }
 
+    if (!mounted) return;
     setState(() {
       _isLoading = true;
       _studentResults = [];
@@ -72,10 +81,14 @@ class StudentResultsTabState extends State<StudentResultsTab> {
       listen: false,
     );
     final gradeProvider = Provider.of<GradeProvider>(context, listen: false);
-    final scaffoldMessenger = ScaffoldMessenger.of(context);
 
     await studentProvider.searchStudents('', classId: _selectedClassId);
+    if (!mounted) return;
     final List<Student> students = studentProvider.students;
+
+    final subjectProvider = Provider.of<SubjectProvider>(context, listen: false);
+    final List<Subject> allSubjects = subjectProvider.subjects;
+    final Map<int, String> subjectIdToName = {for (var s in allSubjects) s.id!: s.name};
 
     List<StudentResult> results = [];
     for (var student in students) {
@@ -84,13 +97,25 @@ class StudentResultsTabState extends State<StudentResultsTab> {
       final List<Grade> grades = await gradeProvider.getGradesByStudent(
         student.id!,
       );
+      if (!mounted) return;
 
-      double totalScore = 0;
+      double totalWeightedGrade = 0;
+      double totalWeight = 0;
+      Map<String, double?> studentSubjectSemester1Grades = {};
+      Map<String, double?> studentSubjectSemester2Grades = {};
+      Map<String, double> studentSubjectFinalGrades = {};
+
       if (grades.isNotEmpty) {
         for (var grade in grades) {
-          totalScore += grade.gradeValue;
+          String subjectName = subjectIdToName[grade.subjectId] ?? 'Unknown Subject';
+          totalWeightedGrade += grade.finalGrade * grade.weight;
+          totalWeight += grade.weight;
+
+          studentSubjectSemester1Grades[subjectName] = grade.semester1Grade;
+          studentSubjectSemester2Grades[subjectName] = grade.semester2Grade;
+          studentSubjectFinalGrades[subjectName] = grade.finalGrade;
         }
-        double average = totalScore / grades.length;
+        double average = totalWeight > 0 ? totalWeightedGrade / totalWeight : 0.0;
         String status = average >= 50 ? 'ناجح' : 'راسب';
 
         results.add(
@@ -100,6 +125,9 @@ class StudentResultsTabState extends State<StudentResultsTab> {
             averageGrade: average,
             academicStatus: status,
             studentDbId: student.id,
+            subjectSemester1Grades: studentSubjectSemester1Grades,
+            subjectSemester2Grades: studentSubjectSemester2Grades,
+            subjectFinalGrades: studentSubjectFinalGrades,
           ),
         );
       } else {
@@ -115,12 +143,13 @@ class StudentResultsTabState extends State<StudentResultsTab> {
       }
     }
 
+    if (!mounted) return;
     setState(() {
       _studentResults = results;
       _isLoading = false;
     });
 
-    scaffoldMessenger.showSnackBar(
+    messenger.showSnackBar(
       const SnackBar(
         content: Text('تم حساب النتائج بنجاح.'),
         backgroundColor: Colors.green,
@@ -129,6 +158,7 @@ class StudentResultsTabState extends State<StudentResultsTab> {
   }
 
   Future<void> _viewGradeDetails(int studentDbId, String studentName) async {
+    if (!mounted) return;
     final gradeProvider = Provider.of<GradeProvider>(context, listen: false);
     final subjectProvider = Provider.of<SubjectProvider>(
       context,
@@ -162,10 +192,16 @@ class StudentResultsTabState extends State<StudentResultsTab> {
                       ),
                     );
                     return ListTile(
-                      title: Text(
-                        '${subject.name}: ${grade.gradeValue.toStringAsFixed(2)}',
+                      title: Text(subject.name),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('الفصل الأول: ${grade.semester1Grade?.toStringAsFixed(2) ?? 'N/A'}'),
+                          Text('الفصل الثاني: ${grade.semester2Grade?.toStringAsFixed(2) ?? 'N/A'}'),
+                          Text('النهائية: ${grade.finalGrade.toStringAsFixed(2)}'),
+                          Text('النوع: ${grade.assessmentType}'),
+                        ],
                       ),
-                      subtitle: Text('النوع: ${grade.assessmentType}'),
                     );
                   },
                 ),
@@ -206,8 +242,10 @@ class StudentResultsTabState extends State<StudentResultsTab> {
                             DropdownMenuItem(value: year, child: Text(year)),
                       )
                       .toList(),
-                  onChanged: (value) =>
-                      setState(() => _selectedAcademicYear = value),
+                  onChanged: (value) {
+                    setState(() => _selectedAcademicYear = value);
+                    _calculateResults();
+                  },
                   initialValue: _selectedAcademicYear,
                 ),
               ),
@@ -220,8 +258,10 @@ class StudentResultsTabState extends State<StudentResultsTab> {
                         (sem) => DropdownMenuItem(value: sem, child: Text(sem)),
                       )
                       .toList(),
-                  onChanged: (value) =>
-                      setState(() => _selectedSemester = value),
+                  onChanged: (value) {
+                     setState(() => _selectedSemester = value);
+                    _calculateResults();
+                  },
                   initialValue: _selectedSemester,
                 ),
               ),
@@ -235,8 +275,10 @@ class StudentResultsTabState extends State<StudentResultsTab> {
                       child: Text(schoolClass.name),
                     );
                   }).toList(),
-                  onChanged: (value) =>
-                      setState(() => _selectedClassId = value),
+                  onChanged: (value) {
+                    setState(() => _selectedClassId = value);
+                    _calculateResults();
+                  },
                   initialValue: _selectedClassId,
                   validator: (value) =>
                       value == null ? 'يرجى اختيار فصل' : null,
@@ -252,7 +294,7 @@ class StudentResultsTabState extends State<StudentResultsTab> {
                 : _studentResults.isEmpty
                 ? const Center(
                     child: Text(
-                      'لا توجد بيانات لعرضها بعد. اضغط على "حساب النتائج".',
+                      'لا توجد بيانات لعرضها. اختر الفلاتر لبدء حساب النتائج.',
                     ),
                   )
                 : SingleChildScrollView(
@@ -264,7 +306,7 @@ class StudentResultsTabState extends State<StudentResultsTab> {
                         DataColumn(label: Text('الحالة الأكاديمية')),
                         DataColumn(
                           label: Text('إجراءات'),
-                        ), // Changed from Notes to Actions
+                        ),
                       ],
                       rows: _studentResults.map((result) {
                         return DataRow(
@@ -300,22 +342,6 @@ class StudentResultsTabState extends State<StudentResultsTab> {
                       }).toList(),
                     ),
                   ),
-          ),
-          const SizedBox(height: 20),
-          // Buttons
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              ElevatedButton(
-                onPressed: _calculateResults,
-                child: const Text('حساب النتائج'),
-              ),
-              const SizedBox(width: 8),
-              ElevatedButton(
-                onPressed: _calculateResults,
-                child: const Text('تحديث الحالة الأكاديمية'),
-              ), // Re-uses calculate for now
-            ],
           ),
         ],
       ),

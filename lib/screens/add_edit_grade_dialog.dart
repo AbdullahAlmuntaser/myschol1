@@ -24,7 +24,8 @@ class _AddEditGradeDialogState extends State<AddEditGradeDialog> {
   Subject? _selectedSubject;
   SchoolClass? _selectedClass;
   String? _selectedAssessmentType;
-  final TextEditingController _gradeValueController = TextEditingController();
+  final TextEditingController _semester1GradeController = TextEditingController();
+  final TextEditingController _semester2GradeController = TextEditingController();
   final TextEditingController _weightController = TextEditingController();
 
   final List<String> _assessmentTypes = ['واجب', 'اختبار', 'مشروع', 'مشاركة'];
@@ -34,7 +35,8 @@ class _AddEditGradeDialogState extends State<AddEditGradeDialog> {
     super.initState();
     if (widget.grade != null) {
       // Editing existing grade
-      _gradeValueController.text = widget.grade!.gradeValue.toString();
+      _semester1GradeController.text = widget.grade!.semester1Grade?.toString() ?? '';
+      _semester2GradeController.text = widget.grade!.semester2Grade?.toString() ?? '';
       _weightController.text = widget.grade!.weight.toString();
       _selectedAssessmentType = widget.grade!.assessmentType;
 
@@ -74,7 +76,8 @@ class _AddEditGradeDialogState extends State<AddEditGradeDialog> {
 
   @override
   void dispose() {
-    _gradeValueController.dispose();
+    _semester1GradeController.dispose();
+    _semester2GradeController.dispose();
     _weightController.dispose();
     super.dispose();
   }
@@ -96,7 +99,8 @@ class _AddEditGradeDialogState extends State<AddEditGradeDialog> {
 
     final gradeProvider = Provider.of<GradeProvider>(context, listen: false);
 
-    final gradeValue = double.parse(_gradeValueController.text);
+    final semester1Grade = double.tryParse(_semester1GradeController.text);
+    final semester2Grade = double.tryParse(_semester2GradeController.text);
     final weight = double.parse(_weightController.text);
 
     if (widget.grade == null) {
@@ -106,7 +110,8 @@ class _AddEditGradeDialogState extends State<AddEditGradeDialog> {
         subjectId: _selectedSubject!.id!,
         classId: _selectedClass!.id!,
         assessmentType: _selectedAssessmentType!,
-        gradeValue: gradeValue,
+        semester1Grade: semester1Grade,
+        semester2Grade: semester2Grade,
         weight: weight,
       );
       await gradeProvider.addGrade(newGrade);
@@ -117,7 +122,8 @@ class _AddEditGradeDialogState extends State<AddEditGradeDialog> {
         subjectId: _selectedSubject!.id!,
         classId: _selectedClass!.id!,
         assessmentType: _selectedAssessmentType!,
-        gradeValue: gradeValue,
+        semester1Grade: semester1Grade,
+        semester2Grade: semester2Grade,
         weight: weight,
       );
       await gradeProvider.updateGrade(updatedGrade);
@@ -223,17 +229,29 @@ class _AddEditGradeDialogState extends State<AddEditGradeDialog> {
               ),
               const SizedBox(height: 16),
               TextFormField(
-                controller: _gradeValueController,
+                controller: _semester1GradeController,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
-                  labelText: 'الدرجة',
+                  labelText: 'درجة الفصل الأول',
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'الرجاء إدخال الدرجة';
+                  if (value != null && value.isNotEmpty && double.tryParse(value) == null) {
+                    return 'الرجاء إدخال رقم صحيح';
                   }
-                  if (double.tryParse(value) == null) {
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _semester2GradeController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'درجة الفصل الثاني',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  if (value != null && value.isNotEmpty && double.tryParse(value) == null) {
                     return 'الرجاء إدخال رقم صحيح';
                   }
                   return null;

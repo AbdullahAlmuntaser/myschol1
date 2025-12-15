@@ -20,207 +20,325 @@ class _GradesBulkEntryTabState extends State<GradesBulkEntryTab> {
   SchoolClass? _selectedClass;
   Subject? _selectedSubject;
   String? _selectedAssessmentType;
-  final Map<int, TextEditingController> _gradeControllers = {};
+
+  // State Management
+  bool _isLoading = false;
+  List<Student> _studentsInClass = [];
+  Map<String, Grade> _gradesMap = {}; // Key: "{studentId}-{assessmentType}"
+  final Map<int, TextEditingController> _semester1Controllers = {};
+  final Map<int, TextEditingController> _semester2Controllers = {};
+  final Set<int> _dirtyStudentIds = {};
 
   final List<String> _assessmentTypes = ['واجب', 'اختبار', 'مشروع', 'مشاركة'];
 
   @override
   void dispose() {
-    _gradeControllers.forEach((key, controller) => controller.dispose());
+    for (var controller in _semester1Controllers.values) {
+      controller.dispose();
+    }
+    for (var controller in _semester2Controllers.values) {
+      controller.dispose();
+    }
     super.dispose();
+  }
+
+  String _getGradeMapKey(int studentId, String assessmentType) {
+    return '$studentId-$assessmentType';
+  }
+
+  Future<void> _loadData() async {
+    if (_selectedClass == null ||
+        _selectedSubject == null ||
+        _selectedAssessmentType == null) {
+      if (mounted) {
+        setState(() {
+          _studentsInClass = [];
+          _gradesMap = {};
+        });
+      }
+      return;
+    }
+
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+      });
+    }
+    final StudentProvider studentProvider = context.read<StudentProvider>();
+    final GradeProvider gradeProvider = context.read<GradeProvider>();
+
+    // 1. Fetch students for the class
+    final allStudents = await studentProvider.fetchStudents();
+    if (!mounted) return; // Check mounted after await
+
+    _studentsInClass = allStudents
+        .where((s) => s.classId == _selectedClass!.classId)
+        .toList();
+
+    // 2. Fetch all grades for the class and subject in one go
+    final grades = await gradeProvider.getGradesByClassAndSubject(
+        _selectedClass!.id!, _selectedSubject!.id!);
+    if (!mounted) return; // Check mounted after await
+
+    // 3. Populate the grades map for quick lookup
+    _gradesMap = {
+      for (var grade in grades)
+        _getGradeMapKey(grade.studentId, grade.assessmentType): grade
+    };
+
+    // 4. Initialize or update controllers
+    for (var student in _studentsInClass) {
+      _semester1Controllers
+          .putIfAbsent(student.id!, () => TextEditingController());
+      _semester2Controllers
+          .putIfAbsent(student.id!, () => TextEditingController());
+
+      final grade =
+          _gradesMap[_getGradeMapKey(student.id!, _selectedAssessmentType!)];
+      _semester1Controllers[student.id]!.text =
+          grade?.semester1Grade?.toString() ?? '';
+      _semester2Controllers[student.id]!.text =
+          grade?.semester2Grade?.toString() ?? '';
+    }
+
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+      });
+    }
   }
 
   Future<void> _saveGrades() async {
     if (_selectedClass == null ||
         _selectedSubject == null ||
         _selectedAssessmentType == null) {
-      if (!mounted) return; // Add this check
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('الرجاء اختيار الفصل والمادة ونوع التقييم.'),
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('الرجاء اختيار الفصل والمادة ونوع التقييم.')));
+      }
       return;
     }
 
-    final gradeProvider = Provider.of<GradeProvider>(context, listen: false);
-    final studentProvider = Provider.of<StudentProvider>(
-      context,
-      listen: false,
-    );
+    if (_dirtyStudentIds.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('لا توجد تغييرات لحفظها.')));
+      }
+      return;
+    }
 
-    final studentsInClass = studentProvider.students
-        .where((s) => s.classId == _selectedClass!.classId)
-        .toList();
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+      });
+    }
 
-    for (var student in studentsInClass) {
-      final controller = _gradeControllers[student.id];
-      if (controller != null && controller.text.isNotEmpty) {
-        final gradeValue = double.tryParse(controller.text);
-        if (gradeValue != null) {
-          // Check if a grade already exists for this student, subject, class, and assessment type
-          final existingGrades = await gradeProvider.getGradesByStudent(
-            student.id!,
-          );
-          final existingGrade = existingGrades.firstWhere(
-            (g) =>
-                g.subjectId == _selectedSubject!.id &&
-                g.classId == _selectedClass!.id &&
-                g.assessmentType == _selectedAssessmentType,
-            orElse: () => Grade(
-              studentId: -1,
-              subjectId: -1,
-              classId: -1,
-              assessmentType: '',
-              gradeValue: 0.0,
-              weight: 0.0,
-            ),
-          );
+    final GradeProvider gradeProvider = context.read<GradeProvider>();
+    final List<Grade> gradesToUpsert = [];
 
-          if (existingGrade.studentId != -1) {
-            // Update existing grade
-            await gradeProvider.updateGrade(
-              existingGrade.copyWith(
-                gradeValue: gradeValue,
-                // You might want to allow updating weight here too, or keep it fixed
-              ),
-            );
-          } else {
-            // Add new grade
-            final newGrade = Grade(
-              studentId: student.id!,
-              subjectId: _selectedSubject!.id!,
-              classId: _selectedClass!.id!,
-              assessmentType: _selectedAssessmentType!,
-              gradeValue: gradeValue,
-              weight: 1.0, // Default weight, can be made configurable
-            );
-            await gradeProvider.addGrade(newGrade);
-          }
+    for (final studentId in _dirtyStudentIds) {
+      final key = _getGradeMapKey(studentId, _selectedAssessmentType!);
+      final existingGrade = _gradesMap[key];
+
+      final semester1Grade =
+          double.tryParse(_semester1Controllers[studentId]!.text);
+      final semester2Grade =
+          double.tryParse(_semester2Controllers[studentId]!.text);
+
+      if (existingGrade != null) {
+        // Update existing grade
+        gradesToUpsert.add(existingGrade.copyWith(
+          semester1Grade: semester1Grade,
+          semester2Grade: semester2Grade,
+        ));
+      } else {
+        // Add new grade if at least one value is present
+        if (semester1Grade != null || semester2Grade != null) {
+          gradesToUpsert.add(Grade(
+            studentId: studentId,
+            classId: _selectedClass!.id!,
+            subjectId: _selectedSubject!.id!,
+            assessmentType: _selectedAssessmentType!,
+            semester1Grade: semester1Grade,
+            semester2Grade: semester2Grade,
+            weight: 1.0, // Default weight
+          ));
         }
       }
     }
-    if (!mounted) return; // Add this check
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('تم حفظ الدرجات بنجاح!')));
-    // Clear controllers after saving
-    _gradeControllers.forEach((key, controller) => controller.clear());
-    setState(() {}); // Refresh UI
+
+    try {
+      await gradeProvider.upsertGrades(gradesToUpsert);
+      if (!mounted) return; // Check mounted after await
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم حفظ الدرجات بنجاح!')));
+      if (mounted) {
+        setState(() {
+          _dirtyStudentIds.clear();
+        });
+      }
+      await _loadData(); // Reload data to get updated IDs and computed values
+    } catch (e) {
+      if (!mounted) return; // Check mounted after await
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('حدث خطأ أثناء حفظ الدرجات: $e')));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Consumer3<StudentProvider, ClassProvider, SubjectProvider>(
-      builder: (context, studentProvider, classProvider, subjectProvider, child) {
-        final studentsInSelectedClass = _selectedClass == null
-            ? <Student>[]
-            : studentProvider.students
-                  .where((s) => s.classId == _selectedClass!.classId)
-                  .toList();
+    return Consumer3<ClassProvider, SubjectProvider, StudentProvider>(builder:
+        (context, classProvider, subjectProvider, studentProvider, child) {
+      return Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              children: [
+                _buildFilterDropdowns(
+                    classProvider.classes, subjectProvider.subjects),
+                const SizedBox(height: 24),
+                if (_studentsInClass.isNotEmpty)
+                  Expanded(child: _buildGradesListView()),
+                if (_studentsInClass.isEmpty && !_isLoading)
+                  const Center(
+                      child:
+                          Text('الرجاء اختيار فصل ومادة لعرض الطلاب.')),
+                const SizedBox(height: 24),
+                if (_studentsInClass.isNotEmpty)
+                  ElevatedButton(
+                    onPressed: _saveGrades,
+                    child: const Text('حفظ الدرجات'),
+                  ),
+              ],
+            ),
+          ),
+          if (_isLoading)
+            Container(
+              color: Colors.black.withAlpha((255 * 0.5).round()), // Use withAlpha instead of withOpacity
+              child: const Center(child: CircularProgressIndicator()),
+            ),
+        ],
+      );
+    });
+  }
 
-        // Initialize controllers for new students or clear for removed students
-        _gradeControllers.keys
-            .where(
-              (studentId) =>
-                  !studentsInSelectedClass.any((s) => s.id == studentId),
-            )
-            .toList()
-            .forEach((id) {
-              _gradeControllers[id]?.dispose();
-              _gradeControllers.remove(id);
+  Widget _buildFilterDropdowns(
+      List<SchoolClass> classes, List<Subject> subjects) {
+    return Column(
+      children: [
+        DropdownButtonFormField<SchoolClass>(
+          decoration: const InputDecoration(labelText: 'الفصل'),
+          initialValue: _selectedClass,
+          items: classes.map((c) {
+            return DropdownMenuItem(value: c, child: Text(c.name));
+          }).toList(),
+          onChanged: (value) {
+            setState(() {
+              _selectedClass = value;
+              _dirtyStudentIds.clear();
             });
-        for (var student in studentsInSelectedClass) {
-          _gradeControllers.putIfAbsent(
-            student.id!,
-            () => TextEditingController(),
-          );
-        }
+            _loadData();
+          },
+        ),
+        const SizedBox(height: 16),
+        DropdownButtonFormField<Subject>(
+          decoration: const InputDecoration(labelText: 'المادة'),
+          initialValue: _selectedSubject,
+          items: subjects.map((s) {
+            return DropdownMenuItem(value: s, child: Text(s.name));
+          }).toList(),
+          onChanged: (value) {
+            setState(() {
+              _selectedSubject = value;
+              _dirtyStudentIds.clear();
+            });
+            _loadData();
+          },
+        ),
+        const SizedBox(height: 16),
+        DropdownButtonFormField<String>(
+          decoration: const InputDecoration(labelText: 'نوع التقييم'),
+          initialValue: _selectedAssessmentType,
+          items: _assessmentTypes.map((type) {
+            return DropdownMenuItem(value: type, child: Text(type));
+          }).toList(),
+          onChanged: (value) {
+            setState(() {
+              _selectedAssessmentType = value;
+              _dirtyStudentIds.clear();
+            });
+            _loadData();
+          },
+        ),
+      ],
+    );
+  }
 
+  Widget _buildGradesListView() {
+    return ListView.builder(
+      itemCount: _studentsInClass.length,
+      itemBuilder: (context, index) {
+        final student = _studentsInClass[index];
+        final key = _getGradeMapKey(student.id!, _selectedAssessmentType!);
+        final grade = _gradesMap[key];
+
+        // Ensure controllers exist for this student
+        _semester1Controllers
+            .putIfAbsent(student.id!, () => TextEditingController());
+        _semester2Controllers
+            .putIfAbsent(student.id!, () => TextEditingController());
+        
         return Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
+          padding: const EdgeInsets.symmetric(vertical: 8.0),
+          child: Row(
             children: [
-              DropdownButtonFormField<SchoolClass>(
-                decoration: const InputDecoration(labelText: 'الفصل'),
-                initialValue: _selectedClass,
-                items: classProvider.classes.map((schoolClass) {
-                  return DropdownMenuItem(
-                    value: schoolClass,
-                    child: Text(schoolClass.name),
-                  );
-                }).toList(),
-                onChanged: (value) {
-                  setState(() {
-                    _selectedClass = value;
-                    _gradeControllers.forEach(
-                      (key, controller) => controller.clear(),
-                    ); // Clear grades when class changes
-                  });
-                },
-              ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<Subject>(
-                decoration: const InputDecoration(labelText: 'المادة'),
-                initialValue: _selectedSubject,
-                items: subjectProvider.subjects.map((subject) {
-                  return DropdownMenuItem(
-                    value: subject,
-                    child: Text(subject.name),
-                  );
-                }).toList(),
-                onChanged: (value) {
-                  setState(() {
-                    _selectedSubject = value;
-                  });
-                },
-              ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<String>(
-                decoration: const InputDecoration(labelText: 'نوع التقييم'),
-                initialValue: _selectedAssessmentType,
-                items: _assessmentTypes.map((type) {
-                  return DropdownMenuItem(value: type, child: Text(type));
-                }).toList(),
-                onChanged: (value) {
-                  setState(() {
-                    _selectedAssessmentType = value;
-                  });
-                },
-              ),
-              const SizedBox(height: 24),
+              if (_dirtyStudentIds.contains(student.id))
+                const Padding(
+                  padding: EdgeInsets.only(right: 8.0),
+                  child: Icon(Icons.edit, color: Colors.blue, size: 16),
+                ),
+              Expanded(flex: 2, child: Text(student.name)),
+              const SizedBox(width: 8),
               Expanded(
-                child: ListView.builder(
-                  itemCount: studentsInSelectedClass.length,
-                  itemBuilder: (context, index) {
-                    final student = studentsInSelectedClass[index];
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8.0),
-                      child: Row(
-                        children: [
-                          Expanded(flex: 2, child: Text(student.name)),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            flex: 1,
-                            child: TextFormField(
-                              controller: _gradeControllers[student.id],
-                              keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(
-                                labelText: 'الدرجة',
-                                border: OutlineInputBorder(),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                flex: 1,
+                child: TextFormField(
+                  controller: _semester1Controllers[student.id],
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                      labelText: 'فصل 1', border: OutlineInputBorder()),
+                  onChanged: (_) =>
+                      setState(() => _dirtyStudentIds.add(student.id!)),
                 ),
               ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: _saveGrades,
-                child: const Text('حفظ الدرجات'),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 1,
+                child: TextFormField(
+                  controller: _semester2Controllers[student.id],
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                      labelText: 'فصل 2', border: OutlineInputBorder()),
+                  onChanged: (_) =>
+                      setState(() => _dirtyStudentIds.add(student.id!)),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 1,
+                child: Text(
+                  'النهائي: ${(grade?.finalGrade ?? 0.0).toStringAsFixed(2)}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
+                ),
               ),
             ],
           ),

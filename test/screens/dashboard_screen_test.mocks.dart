@@ -3,24 +3,29 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i4;
+import 'dart:async' as _i5;
 
-import 'package:flutter/material.dart' as _i12;
+import 'package:flutter/material.dart' as _i13;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i15;
-import 'package:myapp/attendance_model.dart' as _i14;
-import 'package:myapp/class_model.dart' as _i8;
-import 'package:myapp/grade_model.dart' as _i17;
-import 'package:myapp/providers/attendance_provider.dart' as _i13;
-import 'package:myapp/providers/class_provider.dart' as _i7;
-import 'package:myapp/providers/grade_provider.dart' as _i16;
-import 'package:myapp/providers/student_provider.dart' as _i2;
-import 'package:myapp/providers/subject_provider.dart' as _i9;
-import 'package:myapp/providers/teacher_provider.dart' as _i5;
-import 'package:myapp/providers/theme_provider.dart' as _i11;
-import 'package:myapp/student_model.dart' as _i3;
-import 'package:myapp/subject_model.dart' as _i10;
-import 'package:myapp/teacher_model.dart' as _i6;
+import 'package:mockito/src/dummies.dart' as _i16;
+import 'package:myapp/attendance_model.dart' as _i15;
+import 'package:myapp/class_model.dart' as _i9;
+import 'package:myapp/database_helper.dart' as _i2;
+import 'package:myapp/grade_model.dart' as _i18;
+import 'package:myapp/providers/attendance_provider.dart' as _i14;
+import 'package:myapp/providers/class_provider.dart' as _i8;
+import 'package:myapp/providers/grade_provider.dart' as _i17;
+import 'package:myapp/providers/student_provider.dart' as _i3;
+import 'package:myapp/providers/subject_provider.dart' as _i10;
+import 'package:myapp/providers/teacher_provider.dart' as _i6;
+import 'package:myapp/providers/theme_provider.dart' as _i12;
+import 'package:myapp/providers/timetable_provider.dart' as _i21;
+import 'package:myapp/services/local_auth_service.dart' as _i19;
+import 'package:myapp/student_model.dart' as _i4;
+import 'package:myapp/subject_model.dart' as _i11;
+import 'package:myapp/teacher_model.dart' as _i7;
+import 'package:myapp/timetable_model.dart' as _i22;
+import 'package:myapp/user_model.dart' as _i20;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -37,21 +42,32 @@ import 'package:myapp/teacher_model.dart' as _i6;
 // ignore_for_file: subtype_of_sealed_class
 // ignore_for_file: invalid_use_of_internal_member
 
+class _FakeDatabaseHelper_0 extends _i1.SmartFake
+    implements _i2.DatabaseHelper {
+  _FakeDatabaseHelper_0(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
 /// A class which mocks [StudentProvider].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockStudentProvider extends _i1.Mock implements _i2.StudentProvider {
+class MockStudentProvider extends _i1.Mock implements _i3.StudentProvider {
   MockStudentProvider() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  List<_i3.Student> get students =>
+  List<_i4.Student> get students =>
       (super.noSuchMethod(
             Invocation.getter(#students),
-            returnValue: <_i3.Student>[],
+            returnValue: <_i4.Student>[],
           )
-          as List<_i3.Student>);
+          as List<_i4.Student>);
+
+  @override
+  bool get isLoading =>
+      (super.noSuchMethod(Invocation.getter(#isLoading), returnValue: false)
+          as bool);
 
   @override
   bool get hasListeners =>
@@ -59,81 +75,80 @@ class MockStudentProvider extends _i1.Mock implements _i2.StudentProvider {
           as bool);
 
   @override
-  _i4.Future<void> fetchStudents() =>
+  _i5.Future<List<_i4.Student>> fetchStudents() =>
       (super.noSuchMethod(
             Invocation.method(#fetchStudents, []),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<List<_i4.Student>>.value(<_i4.Student>[]),
           )
-          as _i4.Future<void>);
+          as _i5.Future<List<_i4.Student>>);
 
   @override
-  _i4.Future<void> searchStudents(String? query, {String? classId}) =>
+  _i5.Future<void> searchStudents(String? query, {String? classId}) =>
       (super.noSuchMethod(
             Invocation.method(#searchStudents, [query], {#classId: classId}),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<bool> addStudent(_i3.Student? student) =>
+  _i5.Future<bool> addStudent(_i4.Student? student) =>
       (super.noSuchMethod(
             Invocation.method(#addStudent, [student]),
-            returnValue: _i4.Future<bool>.value(false),
+            returnValue: _i5.Future<bool>.value(false),
           )
-          as _i4.Future<bool>);
+          as _i5.Future<bool>);
 
   @override
-  _i4.Future<bool> updateStudent(_i3.Student? student) =>
+  _i5.Future<bool> updateStudent(_i4.Student? student) =>
       (super.noSuchMethod(
             Invocation.method(#updateStudent, [student]),
-            returnValue: _i4.Future<bool>.value(false),
+            returnValue: _i5.Future<bool>.value(false),
           )
-          as _i4.Future<bool>);
+          as _i5.Future<bool>);
 
   @override
-  _i4.Future<void> deleteStudent(int? id) =>
+  _i5.Future<void> deleteStudent(int? id) =>
       (super.noSuchMethod(
             Invocation.method(#deleteStudent, [id]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> fetchStudentsByParent(int? parentUserId) =>
+  _i5.Future<void> fetchStudentsByParent(int? parentUserId) =>
       (super.noSuchMethod(
             Invocation.method(#fetchStudentsByParent, [parentUserId]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> clearStudents() =>
+  _i5.Future<void> clearStudents() =>
       (super.noSuchMethod(
             Invocation.method(#clearStudents, []),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<bool> checkEmailUnique(String? email, [int? currentStudentId]) =>
+  _i5.Future<bool> checkEmailUnique(String? email, [int? currentStudentId]) =>
       (super.noSuchMethod(
             Invocation.method(#checkEmailUnique, [email, currentStudentId]),
-            returnValue: _i4.Future<bool>.value(false),
+            returnValue: _i5.Future<bool>.value(false),
           )
-          as _i4.Future<bool>);
+          as _i5.Future<bool>);
 
   @override
-  _i4.Future<_i3.Student?> getStudentByUserId(int? userId) =>
+  _i5.Future<_i4.Student?> getStudentByUserId(int? userId) =>
       (super.noSuchMethod(
             Invocation.method(#getStudentByUserId, [userId]),
-            returnValue: _i4.Future<_i3.Student?>.value(),
+            returnValue: _i5.Future<_i4.Student?>.value(),
           )
-          as _i4.Future<_i3.Student?>);
+          as _i5.Future<_i4.Student?>);
 
   @override
   void addListener(dynamic listener) => super.noSuchMethod(
@@ -163,18 +178,18 @@ class MockStudentProvider extends _i1.Mock implements _i2.StudentProvider {
 /// A class which mocks [TeacherProvider].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockTeacherProvider extends _i1.Mock implements _i5.TeacherProvider {
+class MockTeacherProvider extends _i1.Mock implements _i6.TeacherProvider {
   MockTeacherProvider() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  List<_i6.Teacher> get teachers =>
+  List<_i7.Teacher> get teachers =>
       (super.noSuchMethod(
             Invocation.getter(#teachers),
-            returnValue: <_i6.Teacher>[],
+            returnValue: <_i7.Teacher>[],
           )
-          as List<_i6.Teacher>);
+          as List<_i7.Teacher>);
 
   @override
   bool get hasListeners =>
@@ -182,58 +197,58 @@ class MockTeacherProvider extends _i1.Mock implements _i5.TeacherProvider {
           as bool);
 
   @override
-  _i4.Future<void> fetchTeachers() =>
+  _i5.Future<void> fetchTeachers() =>
       (super.noSuchMethod(
             Invocation.method(#fetchTeachers, []),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> addTeacher(_i6.Teacher? teacher) =>
+  _i5.Future<void> addTeacher(_i7.Teacher? teacher) =>
       (super.noSuchMethod(
             Invocation.method(#addTeacher, [teacher]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> updateTeacher(_i6.Teacher? teacher) =>
+  _i5.Future<void> updateTeacher(_i7.Teacher? teacher) =>
       (super.noSuchMethod(
             Invocation.method(#updateTeacher, [teacher]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> deleteTeacher(int? id) =>
+  _i5.Future<void> deleteTeacher(int? id) =>
       (super.noSuchMethod(
             Invocation.method(#deleteTeacher, [id]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> searchTeachers(String? name, {String? subject}) =>
+  _i5.Future<void> searchTeachers(String? name, {String? subject}) =>
       (super.noSuchMethod(
             Invocation.method(#searchTeachers, [name], {#subject: subject}),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> fetchTeachersForClass(int? classId) =>
+  _i5.Future<void> fetchTeachersForClass(int? classId) =>
       (super.noSuchMethod(
             Invocation.method(#fetchTeachersForClass, [classId]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
   void clearTeachers() => super.noSuchMethod(
@@ -242,12 +257,12 @@ class MockTeacherProvider extends _i1.Mock implements _i5.TeacherProvider {
   );
 
   @override
-  _i4.Future<_i6.Teacher?> getTeacherByUserId(int? userId) =>
+  _i5.Future<_i7.Teacher?> getTeacherByUserId(int? userId) =>
       (super.noSuchMethod(
             Invocation.method(#getTeacherByUserId, [userId]),
-            returnValue: _i4.Future<_i6.Teacher?>.value(),
+            returnValue: _i5.Future<_i7.Teacher?>.value(),
           )
-          as _i4.Future<_i6.Teacher?>);
+          as _i5.Future<_i7.Teacher?>);
 
   @override
   void addListener(dynamic listener) => super.noSuchMethod(
@@ -277,18 +292,23 @@ class MockTeacherProvider extends _i1.Mock implements _i5.TeacherProvider {
 /// A class which mocks [ClassProvider].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockClassProvider extends _i1.Mock implements _i7.ClassProvider {
+class MockClassProvider extends _i1.Mock implements _i8.ClassProvider {
   MockClassProvider() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  List<_i8.SchoolClass> get classes =>
+  List<_i9.SchoolClass> get classes =>
       (super.noSuchMethod(
             Invocation.getter(#classes),
-            returnValue: <_i8.SchoolClass>[],
+            returnValue: <_i9.SchoolClass>[],
           )
-          as List<_i8.SchoolClass>);
+          as List<_i9.SchoolClass>);
+
+  @override
+  bool get isLoading =>
+      (super.noSuchMethod(Invocation.getter(#isLoading), returnValue: false)
+          as bool);
 
   @override
   bool get hasListeners =>
@@ -296,57 +316,57 @@ class MockClassProvider extends _i1.Mock implements _i7.ClassProvider {
           as bool);
 
   @override
-  _i4.Future<void> fetchClasses() =>
+  _i5.Future<void> fetchClasses() =>
       (super.noSuchMethod(
             Invocation.method(#fetchClasses, []),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> searchClasses(String? query) =>
+  _i5.Future<void> searchClasses(String? query) =>
       (super.noSuchMethod(
             Invocation.method(#searchClasses, [query]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> addClass(_i8.SchoolClass? schoolClass) =>
+  _i5.Future<void> addClass(_i9.SchoolClass? schoolClass) =>
       (super.noSuchMethod(
             Invocation.method(#addClass, [schoolClass]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> updateClass(_i8.SchoolClass? schoolClass) =>
+  _i5.Future<void> updateClass(_i9.SchoolClass? schoolClass) =>
       (super.noSuchMethod(
             Invocation.method(#updateClass, [schoolClass]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> deleteClass(int? id) =>
+  _i5.Future<void> deleteClass(int? id) =>
       (super.noSuchMethod(
             Invocation.method(#deleteClass, [id]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<_i8.SchoolClass?> getClassByClassIdString(String? classId) =>
+  _i5.Future<_i9.SchoolClass?> getClassByClassIdString(String? classId) =>
       (super.noSuchMethod(
             Invocation.method(#getClassByClassIdString, [classId]),
-            returnValue: _i4.Future<_i8.SchoolClass?>.value(),
+            returnValue: _i5.Future<_i9.SchoolClass?>.value(),
           )
-          as _i4.Future<_i8.SchoolClass?>);
+          as _i5.Future<_i9.SchoolClass?>);
 
   @override
   void addListener(dynamic listener) => super.noSuchMethod(
@@ -376,18 +396,23 @@ class MockClassProvider extends _i1.Mock implements _i7.ClassProvider {
 /// A class which mocks [SubjectProvider].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockSubjectProvider extends _i1.Mock implements _i9.SubjectProvider {
+class MockSubjectProvider extends _i1.Mock implements _i10.SubjectProvider {
   MockSubjectProvider() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  List<_i10.Subject> get subjects =>
+  List<_i11.Subject> get subjects =>
       (super.noSuchMethod(
             Invocation.getter(#subjects),
-            returnValue: <_i10.Subject>[],
+            returnValue: <_i11.Subject>[],
           )
-          as List<_i10.Subject>);
+          as List<_i11.Subject>);
+
+  @override
+  bool get isLoading =>
+      (super.noSuchMethod(Invocation.getter(#isLoading), returnValue: false)
+          as bool);
 
   @override
   bool get hasListeners =>
@@ -395,58 +420,58 @@ class MockSubjectProvider extends _i1.Mock implements _i9.SubjectProvider {
           as bool);
 
   @override
-  _i4.Future<void> fetchSubjects() =>
+  _i5.Future<void> fetchSubjects() =>
       (super.noSuchMethod(
             Invocation.method(#fetchSubjects, []),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> searchSubjects(String? query) =>
+  _i5.Future<void> searchSubjects(String? query) =>
       (super.noSuchMethod(
             Invocation.method(#searchSubjects, [query]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> addSubject(_i10.Subject? subject) =>
+  _i5.Future<void> addSubject(_i11.Subject? subject) =>
       (super.noSuchMethod(
             Invocation.method(#addSubject, [subject]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> updateSubject(_i10.Subject? subject) =>
+  _i5.Future<void> updateSubject(_i11.Subject? subject) =>
       (super.noSuchMethod(
             Invocation.method(#updateSubject, [subject]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> deleteSubject(int? id) =>
+  _i5.Future<void> deleteSubject(int? id) =>
       (super.noSuchMethod(
             Invocation.method(#deleteSubject, [id]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> fetchSubjectsForClass(int? classId) =>
+  _i5.Future<void> fetchSubjectsForClass(int? classId) =>
       (super.noSuchMethod(
             Invocation.method(#fetchSubjectsForClass, [classId]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
   void clearSubjects() => super.noSuchMethod(
@@ -455,12 +480,12 @@ class MockSubjectProvider extends _i1.Mock implements _i9.SubjectProvider {
   );
 
   @override
-  _i4.Future<_i10.Subject?> getSubjectById(int? id) =>
+  _i5.Future<_i11.Subject?> getSubjectById(int? id) =>
       (super.noSuchMethod(
             Invocation.method(#getSubjectById, [id]),
-            returnValue: _i4.Future<_i10.Subject?>.value(),
+            returnValue: _i5.Future<_i11.Subject?>.value(),
           )
-          as _i4.Future<_i10.Subject?>);
+          as _i5.Future<_i11.Subject?>);
 
   @override
   void addListener(dynamic listener) => super.noSuchMethod(
@@ -490,18 +515,18 @@ class MockSubjectProvider extends _i1.Mock implements _i9.SubjectProvider {
 /// A class which mocks [ThemeProvider].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockThemeProvider extends _i1.Mock implements _i11.ThemeProvider {
+class MockThemeProvider extends _i1.Mock implements _i12.ThemeProvider {
   MockThemeProvider() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i12.ThemeMode get themeMode =>
+  _i13.ThemeMode get themeMode =>
       (super.noSuchMethod(
             Invocation.getter(#themeMode),
-            returnValue: _i12.ThemeMode.system,
+            returnValue: _i13.ThemeMode.system,
           )
-          as _i12.ThemeMode);
+          as _i13.ThemeMode);
 
   @override
   bool get hasListeners =>
@@ -543,18 +568,18 @@ class MockThemeProvider extends _i1.Mock implements _i11.ThemeProvider {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockAttendanceProvider extends _i1.Mock
-    implements _i13.AttendanceProvider {
+    implements _i14.AttendanceProvider {
   MockAttendanceProvider() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  List<_i14.Attendance> get attendances =>
+  List<_i15.Attendance> get attendances =>
       (super.noSuchMethod(
             Invocation.getter(#attendances),
-            returnValue: <_i14.Attendance>[],
+            returnValue: <_i15.Attendance>[],
           )
-          as List<_i14.Attendance>);
+          as List<_i15.Attendance>);
 
   @override
   Map<int, Map<String, int>> get studentStats =>
@@ -570,16 +595,16 @@ class MockAttendanceProvider extends _i1.Mock
           as bool);
 
   @override
-  _i4.Future<void> initialize() =>
+  _i5.Future<void> initialize() =>
       (super.noSuchMethod(
             Invocation.method(#initialize, []),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> fetchAttendances({
+  _i5.Future<void> fetchAttendances({
     String? date,
     int? classId,
     int? subjectId,
@@ -596,52 +621,52 @@ class MockAttendanceProvider extends _i1.Mock
               #studentId: studentId,
               #lessonNumber: lessonNumber,
             }),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> addAttendance(_i14.Attendance? attendance) =>
+  _i5.Future<void> addAttendance(_i15.Attendance? attendance) =>
       (super.noSuchMethod(
             Invocation.method(#addAttendance, [attendance]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> updateAttendance(_i14.Attendance? attendance) =>
+  _i5.Future<void> updateAttendance(_i15.Attendance? attendance) =>
       (super.noSuchMethod(
             Invocation.method(#updateAttendance, [attendance]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> deleteAttendance(int? id) =>
+  _i5.Future<void> deleteAttendance(int? id) =>
       (super.noSuchMethod(
             Invocation.method(#deleteAttendance, [id]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> fetchStudentAttendanceStats(int? studentId, int? classId) =>
+  _i5.Future<void> fetchStudentAttendanceStats(int? studentId, int? classId) =>
       (super.noSuchMethod(
             Invocation.method(#fetchStudentAttendanceStats, [
               studentId,
               classId,
             ]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> setBulkAttendance(
+  _i5.Future<void> setBulkAttendance(
     Map<String, String>? changes,
     int? classId,
     int? subjectId,
@@ -658,10 +683,10 @@ class MockAttendanceProvider extends _i1.Mock
               date,
               lessonNumber,
             ]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
   String getAttendanceStatus(int? studentId, String? date, int? lessonNumber) =>
@@ -671,7 +696,7 @@ class MockAttendanceProvider extends _i1.Mock
               date,
               lessonNumber,
             ]),
-            returnValue: _i15.dummyValue<String>(
+            returnValue: _i16.dummyValue<String>(
               this,
               Invocation.method(#getAttendanceStatus, [
                 studentId,
@@ -683,17 +708,17 @@ class MockAttendanceProvider extends _i1.Mock
           as String);
 
   @override
-  _i4.Future<List<_i14.Attendance>> getAttendancesByStudent(int? studentId) =>
+  _i5.Future<List<_i15.Attendance>> getAttendancesByStudent(int? studentId) =>
       (super.noSuchMethod(
             Invocation.method(#getAttendancesByStudent, [studentId]),
-            returnValue: _i4.Future<List<_i14.Attendance>>.value(
-              <_i14.Attendance>[],
+            returnValue: _i5.Future<List<_i15.Attendance>>.value(
+              <_i15.Attendance>[],
             ),
           )
-          as _i4.Future<List<_i14.Attendance>>);
+          as _i5.Future<List<_i15.Attendance>>);
 
   @override
-  _i4.Future<void> setAttendanceStatus(
+  _i5.Future<void> setAttendanceStatus(
     int? studentId,
     int? classId,
     int? subjectId,
@@ -712,10 +737,10 @@ class MockAttendanceProvider extends _i1.Mock
               lessonNumber,
               status,
             ]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
   void addListener(dynamic listener) => super.noSuchMethod(
@@ -745,18 +770,40 @@ class MockAttendanceProvider extends _i1.Mock
 /// A class which mocks [GradeProvider].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockGradeProvider extends _i1.Mock implements _i16.GradeProvider {
+class MockGradeProvider extends _i1.Mock implements _i17.GradeProvider {
   MockGradeProvider() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  List<_i17.Grade> get grades =>
+  _i2.DatabaseHelper get dbHelper =>
+      (super.noSuchMethod(
+            Invocation.getter(#dbHelper),
+            returnValue: _FakeDatabaseHelper_0(
+              this,
+              Invocation.getter(#dbHelper),
+            ),
+          )
+          as _i2.DatabaseHelper);
+
+  @override
+  List<_i18.Grade> get grades =>
       (super.noSuchMethod(
             Invocation.getter(#grades),
-            returnValue: <_i17.Grade>[],
+            returnValue: <_i18.Grade>[],
           )
-          as List<_i17.Grade>);
+          as List<_i18.Grade>);
+
+  @override
+  bool get isLoading =>
+      (super.noSuchMethod(Invocation.getter(#isLoading), returnValue: false)
+          as bool);
+
+  @override
+  set dbHelper(_i2.DatabaseHelper? value) => super.noSuchMethod(
+    Invocation.setter(#dbHelper, value),
+    returnValueForMissingStub: null,
+  );
 
   @override
   bool get hasListeners =>
@@ -764,95 +811,312 @@ class MockGradeProvider extends _i1.Mock implements _i16.GradeProvider {
           as bool);
 
   @override
-  _i4.Future<void> initialize() =>
+  _i5.Future<void> initialize() =>
       (super.noSuchMethod(
             Invocation.method(#initialize, []),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> fetchGrades() =>
+  _i5.Future<void> fetchGrades() =>
       (super.noSuchMethod(
             Invocation.method(#fetchGrades, []),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> addGrade(_i17.Grade? grade) =>
+  _i5.Future<void> addGrade(_i18.Grade? grade) =>
       (super.noSuchMethod(
             Invocation.method(#addGrade, [grade]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> updateGrade(_i17.Grade? grade) =>
+  _i5.Future<void> updateGrade(_i18.Grade? grade) =>
       (super.noSuchMethod(
             Invocation.method(#updateGrade, [grade]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<void> deleteGrade(int? id) =>
+  _i5.Future<void> deleteGrade(int? id) =>
       (super.noSuchMethod(
             Invocation.method(#deleteGrade, [id]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<List<_i17.Grade>> getGradesByStudent(int? studentId) =>
+  _i5.Future<List<_i18.Grade>> getGradesByStudent(int? studentId) =>
       (super.noSuchMethod(
             Invocation.method(#getGradesByStudent, [studentId]),
-            returnValue: _i4.Future<List<_i17.Grade>>.value(<_i17.Grade>[]),
+            returnValue: _i5.Future<List<_i18.Grade>>.value(<_i18.Grade>[]),
           )
-          as _i4.Future<List<_i17.Grade>>);
+          as _i5.Future<List<_i18.Grade>>);
 
   @override
-  _i4.Future<List<_i17.Grade>> getGradesByClass(int? classId) =>
+  _i5.Future<List<_i18.Grade>> getGradesByClass(int? classId) =>
       (super.noSuchMethod(
             Invocation.method(#getGradesByClass, [classId]),
-            returnValue: _i4.Future<List<_i17.Grade>>.value(<_i17.Grade>[]),
+            returnValue: _i5.Future<List<_i18.Grade>>.value(<_i18.Grade>[]),
           )
-          as _i4.Future<List<_i17.Grade>>);
+          as _i5.Future<List<_i18.Grade>>);
 
   @override
-  _i4.Future<List<_i17.Grade>> getGradesBySubject(int? subjectId) =>
+  _i5.Future<List<_i18.Grade>> getGradesBySubject(int? subjectId) =>
       (super.noSuchMethod(
             Invocation.method(#getGradesBySubject, [subjectId]),
-            returnValue: _i4.Future<List<_i17.Grade>>.value(<_i17.Grade>[]),
+            returnValue: _i5.Future<List<_i18.Grade>>.value(<_i18.Grade>[]),
           )
-          as _i4.Future<List<_i17.Grade>>);
+          as _i5.Future<List<_i18.Grade>>);
 
   @override
-  _i4.Future<List<Map<String, dynamic>>> getAverageGradesBySubject() =>
+  _i5.Future<List<_i18.Grade>> getGradesByClassAndSubject(
+    int? classId,
+    int? subjectId,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#getGradesByClassAndSubject, [
+              classId,
+              subjectId,
+            ]),
+            returnValue: _i5.Future<List<_i18.Grade>>.value(<_i18.Grade>[]),
+          )
+          as _i5.Future<List<_i18.Grade>>);
+
+  @override
+  _i5.Future<void> upsertGrades(List<_i18.Grade>? grades) =>
+      (super.noSuchMethod(
+            Invocation.method(#upsertGrades, [grades]),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
+
+  @override
+  _i5.Future<List<Map<String, dynamic>>> getAverageGradesBySubject() =>
       (super.noSuchMethod(
             Invocation.method(#getAverageGradesBySubject, []),
-            returnValue: _i4.Future<List<Map<String, dynamic>>>.value(
+            returnValue: _i5.Future<List<Map<String, dynamic>>>.value(
               <Map<String, dynamic>>[],
             ),
           )
-          as _i4.Future<List<Map<String, dynamic>>>);
+          as _i5.Future<List<Map<String, dynamic>>>);
 
   @override
-  _i4.Future<List<Map<String, dynamic>>> getAverageGradesForClass(
+  _i5.Future<List<Map<String, dynamic>>> getAverageGradesForClass(
     int? classId,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#getAverageGradesForClass, [classId]),
-            returnValue: _i4.Future<List<Map<String, dynamic>>>.value(
+            returnValue: _i5.Future<List<Map<String, dynamic>>>.value(
               <Map<String, dynamic>>[],
             ),
           )
-          as _i4.Future<List<Map<String, dynamic>>>);
+          as _i5.Future<List<Map<String, dynamic>>>);
+
+  @override
+  void addListener(dynamic listener) => super.noSuchMethod(
+    Invocation.method(#addListener, [listener]),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  void removeListener(dynamic listener) => super.noSuchMethod(
+    Invocation.method(#removeListener, [listener]),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  void dispose() => super.noSuchMethod(
+    Invocation.method(#dispose, []),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  void notifyListeners() => super.noSuchMethod(
+    Invocation.method(#notifyListeners, []),
+    returnValueForMissingStub: null,
+  );
+}
+
+/// A class which mocks [LocalAuthService].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockLocalAuthService extends _i1.Mock implements _i19.LocalAuthService {
+  MockLocalAuthService() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  bool get isAuthenticated =>
+      (super.noSuchMethod(
+            Invocation.getter(#isAuthenticated),
+            returnValue: false,
+          )
+          as bool);
+
+  @override
+  bool get isSessionLoading =>
+      (super.noSuchMethod(
+            Invocation.getter(#isSessionLoading),
+            returnValue: false,
+          )
+          as bool);
+
+  @override
+  bool get hasListeners =>
+      (super.noSuchMethod(Invocation.getter(#hasListeners), returnValue: false)
+          as bool);
+
+  @override
+  _i5.Future<bool> signIn(String? username, String? password) =>
+      (super.noSuchMethod(
+            Invocation.method(#signIn, [username, password]),
+            returnValue: _i5.Future<bool>.value(false),
+          )
+          as _i5.Future<bool>);
+
+  @override
+  _i5.Future<bool> signUp(String? username, String? password, String? role) =>
+      (super.noSuchMethod(
+            Invocation.method(#signUp, [username, password, role]),
+            returnValue: _i5.Future<bool>.value(false),
+          )
+          as _i5.Future<bool>);
+
+  @override
+  void signOut() => super.noSuchMethod(
+    Invocation.method(#signOut, []),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  _i5.Future<List<_i20.User>> getUsersByRole(String? role) =>
+      (super.noSuchMethod(
+            Invocation.method(#getUsersByRole, [role]),
+            returnValue: _i5.Future<List<_i20.User>>.value(<_i20.User>[]),
+          )
+          as _i5.Future<List<_i20.User>>);
+
+  @override
+  void addListener(dynamic listener) => super.noSuchMethod(
+    Invocation.method(#addListener, [listener]),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  void removeListener(dynamic listener) => super.noSuchMethod(
+    Invocation.method(#removeListener, [listener]),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  void dispose() => super.noSuchMethod(
+    Invocation.method(#dispose, []),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  void notifyListeners() => super.noSuchMethod(
+    Invocation.method(#notifyListeners, []),
+    returnValueForMissingStub: null,
+  );
+}
+
+/// A class which mocks [TimetableProvider].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockTimetableProvider extends _i1.Mock implements _i21.TimetableProvider {
+  MockTimetableProvider() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  List<_i22.TimetableEntry> get timetableEntries =>
+      (super.noSuchMethod(
+            Invocation.getter(#timetableEntries),
+            returnValue: <_i22.TimetableEntry>[],
+          )
+          as List<_i22.TimetableEntry>);
+
+  @override
+  bool get hasListeners =>
+      (super.noSuchMethod(Invocation.getter(#hasListeners), returnValue: false)
+          as bool);
+
+  @override
+  _i5.Future<void> fetchTimetableEntries() =>
+      (super.noSuchMethod(
+            Invocation.method(#fetchTimetableEntries, []),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
+
+  @override
+  _i5.Future<List<_i22.TimetableEntry>> getTimetableByClassId(int? classId) =>
+      (super.noSuchMethod(
+            Invocation.method(#getTimetableByClassId, [classId]),
+            returnValue: _i5.Future<List<_i22.TimetableEntry>>.value(
+              <_i22.TimetableEntry>[],
+            ),
+          )
+          as _i5.Future<List<_i22.TimetableEntry>>);
+
+  @override
+  _i5.Future<void> fetchTimetableEntriesByClass(int? classId) =>
+      (super.noSuchMethod(
+            Invocation.method(#fetchTimetableEntriesByClass, [classId]),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> fetchTimetableEntriesByTeacher(int? teacherId) =>
+      (super.noSuchMethod(
+            Invocation.method(#fetchTimetableEntriesByTeacher, [teacherId]),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> addTimetableEntry(_i22.TimetableEntry? entry) =>
+      (super.noSuchMethod(
+            Invocation.method(#addTimetableEntry, [entry]),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> updateTimetableEntry(_i22.TimetableEntry? entry) =>
+      (super.noSuchMethod(
+            Invocation.method(#updateTimetableEntry, [entry]),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> deleteTimetableEntry(int? id) =>
+      (super.noSuchMethod(
+            Invocation.method(#deleteTimetableEntry, [id]),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
 
   @override
   void addListener(dynamic listener) => super.noSuchMethod(

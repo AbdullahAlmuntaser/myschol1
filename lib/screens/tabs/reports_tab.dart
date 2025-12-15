@@ -100,7 +100,7 @@ class _ReportsTabState extends State<ReportsTab> {
                                         final index = value.toInt();
                                         if (index >= 0 && index < data.length) {
                                           return SideTitleWidget(
-                                            meta: meta,
+                                            axisSide: meta.axisSide,
                                             space: 8.0,
                                             child: Text(
                                               data[index]['subjectName'],

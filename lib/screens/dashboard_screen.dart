@@ -351,36 +351,38 @@ class DashboardScreenState extends State<DashboardScreen> {
           ),
         ],
       ),
-      body: Row(
-        children: [
-          if (isDesktop)
-            NavigationRail(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: (int index) {
-                setState(() {
-                  _selectedIndex = index;
-                });
-              },
-              labelType: NavigationRailLabelType.all,
-              destinations: navigationRailDestinations,
+            body: Row(
+              children: [
+                if (isDesktop)
+                  Expanded(
+                    child: NavigationRail(
+                      selectedIndex: _selectedIndex,
+                      onDestinationSelected: (int index) {
+                        setState(() {
+                          _selectedIndex = index;
+                        });
+                      },
+                      labelType: NavigationRailLabelType.all,
+                      destinations: navigationRailDestinations,
+                    ),
+                  ),
+                Expanded(child: widgetOptions.elementAt(_selectedIndex)),
+              ],
             ),
-          Expanded(child: widgetOptions.elementAt(_selectedIndex)),
-        ],
-      ),
-      bottomNavigationBar: isDesktop
-          ? null
-          : BottomNavigationBar(
-              items: bottomNavigationBarItems,
-              currentIndex: _selectedIndex,
-              onTap: (int index) {
-                setState(() {
-                  _selectedIndex = index;
-                });
-              },
-              selectedItemColor: Theme.of(context).primaryColor,
-              unselectedItemColor: Colors.grey,
-              type: BottomNavigationBarType.fixed,
-            ),
+            bottomNavigationBar: isDesktop
+                ? null
+                : BottomNavigationBar(
+                    items: bottomNavigationBarItems,
+                    currentIndex: _selectedIndex,
+                    onTap: (int index) {
+                      setState(() {
+                        _selectedIndex = index;
+                      });
+                    },
+                    selectedItemColor: Theme.of(context).primaryColor,
+                    unselectedItemColor: Colors.grey,
+                    type: BottomNavigationBarType.fixed,
+                  ),
     );
   }
 }
